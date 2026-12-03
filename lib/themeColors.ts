@@ -3,7 +3,7 @@
 // image. Change both files together. app/icon.svg is static and repeats night,
 // nightInk and signalAmber by hand: change it too, and re-export apple-icon.png.
 export const THEME_HEX = {
-  paper: '#f8f5ef',
+  paper: '#ffffff',
   night: '#070603',
   nightInk: '#e8e4dd',
   nightInkMuted: '#83807a',

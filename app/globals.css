@@ -22,13 +22,13 @@
 :root {
   color-scheme: light;
 
-  --bg: oklch(97% 0.008 85);
-  --bg-subtle: oklch(93% 0.012 85);
+  --bg: oklch(100% 0 0);
+  --bg-subtle: oklch(96% 0.003 85);
   --text: oklch(18% 0.01 85);
   --text-secondary: oklch(38% 0.01 85);
   --text-muted: oklch(52% 0.01 85);
   --accent: oklch(72% 0.16 85);
-  /* Bright amber is 2.3:1 on paper; text and focus rings need 4.5:1, so they take this darker step. */
+  /* Bright amber is 2.5:1 on paper; text and focus rings need 4.5:1, so they take this darker step. */
   --accent-text: oklch(52% 0.12 75);
   --rule: oklch(84% 0.010 85);
   --rule-strong: oklch(65% 0.010 85);

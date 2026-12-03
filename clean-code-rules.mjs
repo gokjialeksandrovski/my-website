@@ -387,8 +387,8 @@ const readProperty = (objectNode, name) =>
 
 const unwrapAsConst = (node) => (node?.type === 'TSAsExpression' ? node.expression : node)
 
-// Follows `collection: POSTS` to `const POSTS = 'posts'`; anything less certain reads as unknown.
-const resolveStringConstant = (node, scope) => {
+// Follows `collection: POSTS` to `const POSTS = 'posts'` (or `limit: SCAN` to a numeric `const`); anything less certain reads as unknown.
+const resolveLiteralConstant = (node, scope) => {
   const value = unwrapAsConst(node)
   if (value?.type === 'Literal') return value.value
   if (value?.type !== 'Identifier') return null
@@ -408,7 +408,7 @@ const readQueriedCollection = (node, scope) => {
   if (options?.type !== 'ObjectExpression') return null
   // A spread may carry the select, so it can't be judged here.
   if (options.properties.some((property) => property.type === 'SpreadElement')) return null
-  const name = resolveStringConstant(readProperty(options, 'collection')?.value, scope)
+  const name = resolveLiteralConstant(readProperty(options, 'collection')?.value, scope)
   return typeof name === 'string' ? { name, method: callee.property.name, options } : null
 }
 
@@ -439,6 +439,43 @@ const requireQuerySelect = {
         if (!query || readProperty(query.options, 'select')) return
         if (collections && !collections.includes(query.name)) return
         context.report({ node, messageId: 'noSelect', data: { method: query.method, collection: query.name } })
+      },
+    }
+  },
+}
+
+// Page sizes on these sites are 50 or less, and caps of 100 or more are scans. Measured on
+// korrmotive on 2026-11-16: every limit of 100 or more was a scan cap (6 of 6).
+const CAPPED_SCAN_MIN_LIMIT = 100
+const SCAN_METHODS = new Set(['find', 'findDistinct'])
+
+const readCalledName = (callee) => {
+  if (callee.type === 'Identifier') return callee.name
+  return callee.type === 'MemberExpression' && !callee.computed ? callee.property.name : null
+}
+
+const noCappedScan = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'A read that is counted or must be complete has no cap (CLAUDE.md Rule 10).' },
+    schema: [],
+    messages: {
+      cappedScan: [
+        'A read capped at {{limit}} returns wrong answers once the data passes it, with no error.',
+        'Count with `count`/`findDistinct`, read everything with `pagination: false` (no `limit`),',
+        'or page through.',
+      ].join(' '),
+    },
+  },
+  create(context) {
+    return {
+      CallExpression(node) {
+        if (!SCAN_METHODS.has(readCalledName(node.callee))) return
+        const [options] = node.arguments
+        if (options?.type !== 'ObjectExpression') return
+        const limit = resolveLiteralConstant(readProperty(options, 'limit')?.value, context.sourceCode.getScope(node))
+        if (typeof limit !== 'number' || limit < CAPPED_SCAN_MIN_LIMIT) return
+        context.report({ node, messageId: 'cappedScan', data: { limit } })
       },
     }
   },
@@ -539,17 +576,109 @@ const requireBaseSpread = {
 }
 
 /**
+ * Next.js Cache Components only. A segment that answers 404 from its own
+ * render waits for that answer before anything is sent, and Cache Components
+ * validates every page in development for an instant navigation. Without an
+ * `instant` export the dev overlay reports the wait (or an invariant about a
+ * missing static shell) on every visit, and the real errors drown in it.
+ */
+const isNamedExport = (statement, name) =>
+  statement.type === 'ExportNamedDeclaration'
+  && statement.declaration?.type === 'VariableDeclaration'
+  && statement.declaration.declarations.some((declarator) => declarator.id.name === name)
+
+const requireInstantWithNotFound = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'A route segment that calls notFound() declares `instant` (Next.js Cache Components).' },
+    schema: [],
+    messages: {
+      missing: [
+        'This segment answers 404 from its render, so a navigation into it waits by design.',
+        'Export `instant = false` beside it, or the dev overlay reports that wait on every visit',
+        'and real instant-navigation errors hide among them.',
+      ].join(' '),
+    },
+  },
+  create(context) {
+    const notFoundCalls = []
+    let declaresInstant = false
+    return {
+      Program(node) {
+        declaresInstant = node.body.some((statement) => isNamedExport(statement, 'instant'))
+      },
+      CallExpression(node) {
+        if (node.callee.type === 'Identifier' && node.callee.name === 'notFound') notFoundCalls.push(node)
+      },
+      'Program:exit'() {
+        if (declaresInstant || notFoundCalls.length === 0) return
+        context.report({ node: notFoundCalls[0], messageId: 'missing' })
+      },
+    }
+  },
+}
+
+/**
+ * Next.js Cache Components only, scoped to server render code. A clock read
+ * outside a cached scope fails the prerender; inside one (`'use cache'` with
+ * its own `cacheLife`) the time is stored for that scope's lifetime, which
+ * nothing else in the app knows about. Render code takes the time from one
+ * cached clock function whose lifetime is the content's, passed in or awaited.
+ */
+const isClockRead = (node) => {
+  if (node.type === 'NewExpression') return node.callee.name === 'Date' && node.arguments.length === 0
+  const { callee } = node
+  return callee.type === 'MemberExpression' && callee.object.name === 'Date' && callee.property.name === 'now'
+}
+
+const isClientModule = (program) =>
+  program.body.some((statement) => statement.type === 'ExpressionStatement' && statement.directive === 'use client')
+
+const noRenderClockRead = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'Server render code takes the time from the cached clock, never reads it itself.' },
+    schema: [],
+    messages: {
+      clock: [
+        'Server render code never reads the clock itself: outside a cached scope it fails the prerender,',
+        'and inside one the time is stored for that scope\'s own lifetime, out of step with the content.',
+        'Await the project\'s cached clock function (the one tagged with the content) instead.',
+      ].join(' '),
+    },
+  },
+  create(context) {
+    let clientModule = false
+    const check = (node) => {
+      if (!clientModule && isClockRead(node)) context.report({ node, messageId: 'clock' })
+    }
+    return {
+      Program(node) {
+        clientModule = isClientModule(node)
+      },
+      CallExpression: check,
+      NewExpression: check,
+    }
+  },
+}
+
+/**
  * Rules 12 and 21 as they appear in a CSS Module. ESLint reads no CSS on its
  * own: a project installs `@eslint/css` and wires its `css/css` language on
  * `*.module.css`, then spreads cleanCodeStylesheetRules there — the same
  * dependency-wired shape as the Tailwind block above.
  *
- * Three shapes that pass every test and only show up on a real screen:
+ * Five shapes that pass every test and only show up on a real screen:
  *  - an overlaid heading with no line-clamp shears off inside a clipped box,
  *    while the subtitle beside it, the line that matters less, is protected;
+ *  - the mirror image: a heading in normal flow is clamped although its box
+ *    could grow, so real titles are cut mid-sentence on narrow screens;
  *  - a hand-written white alpha, or the decoration-only step of a text ladder
  *    on text a reader needs, leaves the documented ladder;
- *  - a :hover rule outside @media (hover: hover) sticks after a tap.
+ *  - a :hover rule outside @media (hover: hover) sticks after a tap;
+ *  - a standard property repeated with a vendor prefix is collapsed by the
+ *    build to the prefixed form alone, so the effect is missing wherever
+ *    the prefix is not understood.
  */
 
 // A heading's own rule is the one that sets the type, so `.title em { font-style }` is not it.
@@ -632,8 +761,80 @@ const noUnclampedOverlayHeading = {
   },
 }
 
+// `line-clamp: unset` in a variant lifts a clamp; only a number sets one.
+const setsClamp = (rule) =>
+  rule.declarations.some(
+    (declaration) => CLAMP_PROPERTIES.includes(declaration.property) && /^\d+$/.test(declaration.value),
+  )
+
+// `.subTitle` and `.titleNote` contain the word but are the lines a clamp is for.
+const SUPPORTING_CLASS_NAME = /sub|caption|note|hook|excerpt/i
+
+// The element a rule styles is the last class of its selector: `.row .title` styles the title.
+const readSubjectClassName = (selector) => readClassNames(selector.split(',')[0]).at(-1)
+
+const noClampedFlowHeading = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'A heading in normal flow is not line-clamped; its box grows (CLAUDE.md Rule 21).' },
+    schema: [],
+    messages: {
+      clamped: [
+        '`{{selector}}` clamps a heading that sits in normal flow, where the box can simply grow. The',
+        'heading is the one line that names the item, so a clamp cuts real titles mid-sentence on the',
+        'narrowest screens and gives nothing back. Drop the clamp and give the text more room instead',
+        '(a smaller thumbnail, less padding); clamp the supporting line if a row must stay short.',
+      ].join(' '),
+    },
+  },
+  create(context) {
+    return collectRules(context, (rules) => {
+      if (isOverlayStylesheet(rules)) return
+      for (const rule of rules.filter(setsClamp)) {
+        const subject = readSubjectClassName(rule.selector)
+        if (!subject || !HEADING_CLASS_NAME.test(subject) || SUPPORTING_CLASS_NAME.test(subject)) continue
+        context.report({ node: rule.node, messageId: 'clamped', data: { selector: rule.selector.replace(/\s+/g, ' ') } })
+      }
+    })
+  },
+}
+
+const VENDOR_PREFIX = /^-(?:webkit|moz|ms|o)-/
+
+// No engine ships `line-clamp` without `-webkit-line-clamp` beside it, so that pair is written by hand.
+const HAND_PREFIXED_PROPERTIES = ['line-clamp']
+
+const noPrefixedTwin = {
+  meta: {
+    type: 'problem',
+    docs: { description: 'A standard property is not repeated with a vendor prefix; the build prefixes it (CLAUDE.md Rule 16).' },
+    schema: [],
+    messages: {
+      twin: [
+        '`{{prefixed}}` repeats `{{standard}}` from the same rule. A CSS build that prefixes for its',
+        'browser targets reads the pair as one declaration and can emit the prefixed form alone, which',
+        'every engine without that prefix drops: the effect then works in one browser family and is',
+        'silently missing in the rest. Write `{{standard}}` only and let the build add the prefix.',
+      ].join(' '),
+    },
+  },
+  create(context) {
+    return collectRules(context, (rules) => {
+      const twins = rules.flatMap((rule) =>
+        rule.declarations
+          .map((declaration) => ({ declaration, standard: declaration.property.replace(VENDOR_PREFIX, '') }))
+          .filter(({ declaration, standard }) =>
+            standard !== declaration.property && !HAND_PREFIXED_PROPERTIES.includes(standard) && declares(rule, standard)),
+      )
+      for (const { declaration, standard } of twins) {
+        context.report({ node: declaration.node, messageId: 'twin', data: { prefixed: declaration.property, standard } })
+      }
+    })
+  },
+}
+
 const COLOR_PROPERTIES = ['color', '-webkit-text-fill-color']
-const WHITE_ALPHA = /rgba?\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([\d.]+)\s*\)/
+const WHITE_ALPHA =/rgba?\(\s*255\s*,\s*255\s*,\s*255\s*,\s*([\d.]+)\s*\)/
 
 // The project's own ladder is the default; another project passes `{ ladder: [...] }`
 // with its token names. `decorationOnly` marks the step whose contrast is too low
@@ -750,11 +951,27 @@ export const cleanCodePlugin = {
     'no-one-way-edit-state': noOneWayEditState,
     'no-heavy-client-import': noHeavyClientImport,
     'require-query-select': requireQuerySelect,
+    'no-capped-scan': noCappedScan,
     'no-sequential-independent-await': noSequentialIndependentAwait,
     'require-base-spread': requireBaseSpread,
     'no-unclamped-overlay-heading': noUnclampedOverlayHeading,
+    'no-clamped-flow-heading': noClampedFlowHeading,
+    'no-prefixed-twin': noPrefixedTwin,
     'no-off-ladder-text-alpha': noOffLadderTextAlpha,
     'require-hover-media-query': requireHoverMediaQuery,
+    'require-instant-with-not-found': requireInstantWithNotFound,
+    'no-render-clock-read': noRenderClockRead,
+  },
+}
+
+// Next.js with `cacheComponents` on only (`instant` means nothing without it).
+// Spread it over the route and component files that render on the server, not
+// over utils: the one cached clock function lives there and is the exemption.
+export const cleanCodeCacheComponentsRules = {
+  plugins: { 'clean-code': cleanCodePlugin },
+  rules: {
+    'clean-code/require-instant-with-not-found': 'error',
+    'clean-code/no-render-clock-read': 'error',
   },
 }
 
@@ -809,10 +1026,14 @@ export const cleanCodeReactRules = {
 // Payload CMS projects only. With no options it checks every collection; a
 // project passes `{ collections: [...] }` to name the ones with heavy fields
 // (rich text, upload arrays), plus any collection whose relation populates
-// one of those, so small lookup collections stay unflagged.
+// one of those, so small lookup collections stay unflagged. `no-capped-scan`
+// takes no options; scope it to every file that reads, scripts included.
 export const cleanCodePayloadRules = {
   plugins: { 'clean-code': cleanCodePlugin },
-  rules: { 'clean-code/require-query-select': 'error' },
+  rules: {
+    'clean-code/require-query-select': 'error',
+    'clean-code/no-capped-scan': 'error',
+  },
 }
 
 // Rule 21 wiring. Kept a separate export rather than folded into
@@ -827,7 +1048,7 @@ export const cleanCodeInteractionRules = {
 
 // CSS Modules only, and only where the project has installed `@eslint/css` and
 // wired its `css/css` language on the stylesheets, because ESLint parses no CSS
-// on its own — see the clean-code-lint skill for the wiring. All three land as
+// on its own — see the clean-code-lint skill for the wiring. All five land as
 // 'warn': each reads a shape and not an intent (which text a reader needs, which
 // element a finger can reach), and an existing stylesheet carries dozens of the
 // hover one, so blocking on day one would only buy an `eslint-disable` sweep. A
@@ -836,6 +1057,8 @@ export const cleanCodeStylesheetRules = {
   plugins: { 'clean-code': cleanCodePlugin },
   rules: {
     'clean-code/no-unclamped-overlay-heading': 'warn',
+    'clean-code/no-clamped-flow-heading': 'warn',
+    'clean-code/no-prefixed-twin': 'warn',
     'clean-code/no-off-ladder-text-alpha': 'warn',
     'clean-code/require-hover-media-query': 'warn',
   },

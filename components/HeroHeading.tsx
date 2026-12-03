@@ -16,7 +16,8 @@ const SIZE = {
 export const HeroHeading = ({ first, last, wide = false }: HeroHeadingProps) => (
   <>
     {/* Flex column: the lines' negative mask margins must add up, and block margins would collapse into one. */}
-    <h1 className={`flex flex-col font-display font-bold uppercase text-ink tracking-[-0.02em] ${wide ? SIZE.wide : SIZE.regular}`}>
+    {/* Each line's selection box is taller than its tight leading, so a background highlight covers the other line's glyphs: selection recolors the letters instead. */}
+    <h1 className={`flex flex-col font-display font-bold uppercase text-ink tracking-[-0.02em] selection:bg-transparent selection:text-signal-text ${wide ? SIZE.wide : SIZE.regular}`}>
       <span className="reveal-line">
         <span className="-ml-[0.025em]" style={{ animationDelay: ANIMATION_DELAYS.heading }}>
           {first}

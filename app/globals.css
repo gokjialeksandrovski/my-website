@@ -84,9 +84,12 @@ body {
   font-synthesis: none;
 }
 
-::selection {
-  background-color: var(--accent);
-  color: oklch(18% 0.01 85);
+/* Layered so a component's `selection:` utility can override it. */
+@layer base {
+  ::selection {
+    background-color: var(--accent);
+    color: oklch(18% 0.01 85);
+  }
 }
 
 h1,

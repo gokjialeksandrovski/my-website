@@ -23,27 +23,27 @@
         "role": "primary",
         "displayName": "Signal Amber Text",
         "canonical": "oklch(52% 0.12 75)",
-        "purpose": "Amber as text, glyph, hover colour or focus ring on Paper (5.1:1). Night theme uses Signal Amber."
+        "purpose": "Amber as text, glyph, hover colour or focus ring on Paper (5.6:1). Night theme uses Signal Amber."
       },
       "paper": {
         "role": "neutral",
         "displayName": "Paper",
-        "canonical": "oklch(97% 0.008 85)",
+        "canonical": "oklch(100% 0 0)",
         "tonalRamp": [
-          "oklch(15% 0.008 85)",
-          "oklch(27% 0.008 85)",
-          "oklch(40% 0.008 85)",
-          "oklch(53% 0.008 85)",
-          "oklch(66% 0.008 85)",
-          "oklch(79% 0.008 85)",
-          "oklch(90% 0.008 85)",
-          "oklch(97% 0.008 85)"
+          "oklch(15% 0 85)",
+          "oklch(27% 0 85)",
+          "oklch(40% 0 85)",
+          "oklch(53% 0 85)",
+          "oklch(66% 0 85)",
+          "oklch(79% 0 85)",
+          "oklch(90% 0 85)",
+          "oklch(100% 0 0)"
         ]
       },
       "paper-shade": {
         "role": "neutral",
         "displayName": "Paper Shade",
-        "canonical": "oklch(93% 0.012 85)"
+        "canonical": "oklch(96% 0.003 85)"
       },
       "ink": {
         "role": "neutral",
@@ -238,7 +238,7 @@
   ],
   "narrative": {
     "northStar": "The Engineering Ledger",
-    "overview": "The site is a record of work, kept the way an engineer keeps a ledger: ruled rows, fixed columns, dates on the left, facts on the right, nothing written in the margins. Every entry has the same shape (period, role or name, then evidence), so a reader scanning for six seconds and a reader studying for six minutes both find what they need in the same place. The one oversized moment is the name. Everything after it is set small, uppercase and exact.\n\nThe mood is plain, exact and operational, matching the CV's voice: verbs and specifics, no adjectives doing the selling. Restraint is the proof of competence here. Warm paper neutrals keep the austerity human; a single amber signal marks what is live, current or under the pointer, the way a status light does on a rack. Depth comes from hairline rules and spacing, never from shadows or fills.\n\nNothing extra. Every element on the page carries information or helps the reader reach it. Rejected outright: SaaS gloss (gradients, glass, glows), rounded card grids, template ornament with no information (registration marks, colophons, fake terminals), and dev-portfolio clichés (skill bars, logo walls, typing effects). Quality shows in how few things there are and how well each one is made: fast, accessible, bilingual, readable in both themes.",
+    "overview": "The site is a record of work, kept the way an engineer keeps a ledger: ruled rows, fixed columns, dates on the left, facts on the right, nothing written in the margins. Every entry has the same shape (period, role or name, then evidence), so a reader scanning for six seconds and a reader studying for six minutes both find what they need in the same place. The one oversized moment is the name. Everything after it is set small, uppercase and exact.\n\nThe mood is plain, exact and operational, matching the CV's voice: verbs and specifics, no adjectives doing the selling. Restraint is the proof of competence here. Warm inks keep the austerity human; a single amber signal marks what is live, current or under the pointer, the way a status light does on a rack. Depth comes from hairline rules and spacing, never from shadows or fills.\n\nNothing extra. Every element on the page carries information or helps the reader reach it. Rejected outright: SaaS gloss (gradients, glass, glows), rounded card grids, template ornament with no information (registration marks, colophons, fake terminals), and dev-portfolio clichés (skill bars, logo walls, typing effects). Quality shows in how few things there are and how well each one is made: fast, accessible, bilingual, readable in both themes.",
     "keyCharacteristics": [
       "Ruled rows on a fixed column grid; hairlines are the structure.",
       "Condensed uppercase display type (Oswald) over a quiet geometric body (Jost).",
@@ -254,8 +254,8 @@
         "section": "colors"
       },
       {
-        "name": "The One Hue Rule",
-        "body": "Every neutral shares hue 85 with chroma at or under 0.012. New greys are built on that hue, never pulled from a cool default palette.",
+        "name": "The Warm Ink Rule",
+        "body": "Inks and hairlines are warm; the day ground is pure white. Inks and rules share hue 85 with chroma at or under 0.012. Never tint the day ground, and never pull a grey from a cool default palette.",
         "section": "colors"
       },
       {

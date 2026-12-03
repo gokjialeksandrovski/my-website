@@ -1,11 +1,11 @@
 ---
 name: Gordan Aleksandrovski
-description: Single-page portfolio for a full-stack engineer who also runs production. Warm paper, condensed uppercase type, hairline rules, one amber signal.
+description: Single-page portfolio for a full-stack engineer who also runs production. White paper, condensed uppercase type, hairline rules, one amber signal.
 colors:
   signal-amber: "oklch(72% 0.16 85)"
   signal-amber-text: "oklch(52% 0.12 75)"
-  paper: "oklch(97% 0.008 85)"
-  paper-shade: "oklch(93% 0.012 85)"
+  paper: "oklch(100% 0 0)"
+  paper-shade: "oklch(96% 0.003 85)"
   ink: "oklch(18% 0.01 85)"
   ink-secondary: "oklch(38% 0.01 85)"
   ink-muted: "oklch(52% 0.01 85)"
@@ -114,7 +114,7 @@ components:
 
 The site is a record of work, kept the way an engineer keeps a ledger: ruled rows, fixed columns, dates on the left, facts on the right, nothing written in the margins. Every entry has the same shape (period, role or name, then evidence), so a reader scanning for six seconds and a reader studying for six minutes both find what they need in the same place. The one oversized moment is the name. Everything after it is set small, uppercase and exact.
 
-The mood is plain, exact and operational, matching the CV's voice: verbs and specifics, no adjectives doing the selling. Restraint is the proof of competence here. Warm paper neutrals keep the austerity human; a single amber signal marks what is live, current or under the pointer, the way a status light does on a rack. Depth comes from hairline rules and spacing, never from shadows or fills.
+The mood is plain, exact and operational, matching the CV's voice: verbs and specifics, no adjectives doing the selling. Restraint is the proof of competence here. Warm inks keep the austerity human; a single amber signal marks what is live, current or under the pointer, the way a status light does on a rack. Depth comes from hairline rules and spacing, never from shadows or fills.
 
 Nothing extra. Every element on the page carries information or helps the reader reach it. Rejected outright: SaaS gloss (gradients, glass, glows), rounded card grids, template ornament with no information (registration marks, colophons, fake terminals), and dev-portfolio clichés (skill bars, logo walls, typing effects). Quality shows in how few things there are and how well each one is made: fast, accessible, bilingual, readable in both themes.
 
@@ -128,25 +128,25 @@ Nothing extra. Every element on the page carries information or helps the reader
 
 ## Colors
 
-Warm-paper neutrals on a single hue (85°), with one saturated amber that behaves like a status light. All values are OKLCH and live as CSS custom properties in `app/globals.css`; light tokens sit on `:root`, the night set on `.dark`. Tailwind reads them through `@theme` aliases, so components write `text-ink`, `text-ink-secondary`, `text-ink-muted`, `bg-paper`, `bg-paper-shade`, `border-rule`, `border-rule-strong`, `bg-signal` and `text-signal-text`, never a raw variable. Both blocks also set `color-scheme`, so native scrollbars and form controls follow the theme.
+Warm inks on white paper, on a single hue (85°), with one saturated amber that behaves like a status light. All values are OKLCH and live as CSS custom properties in `app/globals.css`; light tokens sit on `:root`, the night set on `.dark`. Tailwind reads them through `@theme` aliases, so components write `text-ink`, `text-ink-secondary`, `text-ink-muted`, `bg-paper`, `bg-paper-shade`, `border-rule`, `border-rule-strong`, `bg-signal` and `text-signal-text`, never a raw variable. Both blocks also set `color-scheme`, so native scrollbars and form controls follow the theme.
 
 ### Primary
 - **Signal Amber** (`--accent`): the only saturated colour, identical in both themes. Marks the "available" status dot and label, the current-position dot in Experience (ongoing employment only; freelance work stays unmarked, so the section keeps one amber dot), the active nav link, every hover target, the `+`/`−` disclosure glyph, link arrows, the 1px scroll-progress bar under the nav, text selection, and the focus ring.
-- **Signal Amber Text** (`--accent-text`): the same signal set as text or as a line on paper. Bright amber is 2.3:1 on Paper, so light theme uses a darker amber (5.1:1) for amber words, the `+`/`−` glyph, hover colour and the focus ring. In the night theme it equals Signal Amber. Dots and the progress bar keep the bright amber in both themes.
+- **Signal Amber Text** (`--accent-text`): the same signal set as text or as a line on paper. Bright amber is 2.5:1 on Paper, so light theme uses a darker amber (5.6:1) for amber words, the `+`/`−` glyph, hover colour and the focus ring. In the night theme it equals Signal Amber. Dots and the progress bar keep the bright amber in both themes.
 
 ### Neutral
 - **Paper** / **Night** (`--bg`): page background. Also the nav bar fill, so the fixed header is opaque, not translucent.
 - **Paper Shade** / **Night Shade** (`--bg-subtle`): the one raised tone. Tooltip and skip-link backgrounds only.
 - **Ink** / **Night Ink** (`--text`): the name, the hero lead, role and project titles, contact values, active toggle segments.
 - **Ink Secondary** (`--text-secondary`): body copy, the title line, links at rest, company and institution names, stack tags.
-- **Ink Muted** (`--text-muted`): periods, years, captions, column heads, nav links at rest, the footer line. 5:1 on Paper, 5.1:1 on Night.
+- **Ink Muted** (`--text-muted`): periods, years, captions, column heads, nav links at rest, the footer line. 5.5:1 on Paper, 5.1:1 on Night.
 - **Rule** (`--rule`): hairlines between rows and sections, section-label trailing line, tag borders, nav bottom border.
 - **Rule Strong** (`--rule-strong`): emphasis hairlines (hero divider, Experience column-head underline, the top of the contact list), the dashed "Personal" badge, the scrollbar thumb, and the `·` separators between toggle segments.
 
 ### Named Rules
 **The Status Light Rule.** Signal Amber means "live, current, or here". It marks state and interaction, never a heading, a background or a block of text. If an amber element doesn't answer "what is active?", it shouldn't be amber.
 
-**The One Hue Rule.** Every neutral shares hue 85 with chroma at or under 0.012. New greys are built on that hue, never pulled from a cool default palette.
+**The Warm Ink Rule.** Inks and hairlines are warm; the day ground is pure white. Inks and rules share hue 85 with chroma at or under 0.012. Never tint the day ground, and never pull a grey from a cool default palette.
 
 ## Typography
 

@@ -30,13 +30,13 @@
         "displayName": "Paper",
         "canonical": "oklch(100% 0 0)",
         "tonalRamp": [
-          "oklch(15% 0 85)",
-          "oklch(27% 0 85)",
-          "oklch(40% 0 85)",
-          "oklch(53% 0 85)",
-          "oklch(66% 0 85)",
-          "oklch(79% 0 85)",
-          "oklch(90% 0 85)",
+          "oklch(15% 0.008 85)",
+          "oklch(27% 0.008 85)",
+          "oklch(40% 0.008 85)",
+          "oklch(53% 0.008 85)",
+          "oklch(66% 0.008 85)",
+          "oklch(79% 0.008 85)",
+          "oklch(90% 0.008 85)",
           "oklch(100% 0 0)"
         ]
       },

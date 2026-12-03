@@ -1,11 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Oswald, Jost } from "next/font/google";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { Analytics } from "@vercel/analytics/next";
 import { ThemeProvider } from "@/context/ThemeContext";
 import { LanguageProvider } from "@/context/LanguageContext";
 import { COOKIE_KEYS } from "@/lib/cookies";
 import { THEME_HEX } from "@/lib/themeColors";
+import { langFromAcceptLanguage } from "@/lib/acceptLanguage";
 import "./globals.css";
 
 type Theme = "light" | "dark";
@@ -20,8 +21,10 @@ const toTheme = (value: string | undefined): Theme | undefined =>
 const SYSTEM_THEME_SCRIPT =
   "if(window.matchMedia('(prefers-color-scheme: dark)').matches)document.documentElement.classList.add('dark')";
 
-const toLang = (value: string | undefined): Lang =>
-  value === "mk" ? "mk" : "en";
+const DEFAULT_LANG: Lang = "en";
+
+const toLang = (value: string | undefined): Lang | undefined =>
+  value === "en" || value === "mk" ? value : undefined;
 
 const oswald = Oswald({
   subsets: ["latin", "cyrillic"],
@@ -37,11 +40,18 @@ const jost = Jost({
   display: "swap",
 });
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: THEME_HEX.paper },
-    { media: "(prefers-color-scheme: dark)", color: THEME_HEX.night },
-  ],
+const SYSTEM_THEME_COLORS: Viewport["themeColor"] = [
+  { media: "(prefers-color-scheme: light)", color: THEME_HEX.paper },
+  { media: "(prefers-color-scheme: dark)", color: THEME_HEX.night },
+];
+
+const THEME_COLOR: Record<Theme, string> = { light: THEME_HEX.paper, dark: THEME_HEX.night };
+
+// A chosen theme overrides the system one, so the browser bar follows the cookie, not the media query.
+export const generateViewport = async (): Promise<Viewport> => {
+  const cookieStore = await cookies();
+  const theme = toTheme(cookieStore.get(COOKIE_KEYS.theme)?.value);
+  return { themeColor: theme ? THEME_COLOR[theme] : SYSTEM_THEME_COLORS };
 };
 
 const BASE_OPEN_GRAPH = {
@@ -80,9 +90,12 @@ export const metadata: Metadata = {
 };
 
 const RootLayout = async ({ children }: { children: React.ReactNode }) => {
-  const cookieStore = await cookies();
+  const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
   const theme = toTheme(cookieStore.get(COOKIE_KEYS.theme)?.value);
-  const lang = toLang(cookieStore.get(COOKIE_KEYS.lang)?.value);
+  const lang =
+    toLang(cookieStore.get(COOKIE_KEYS.lang)?.value) ??
+    langFromAcceptLanguage(headerList.get("accept-language")) ??
+    DEFAULT_LANG;
   const themeClass = theme === "dark" ? " dark" : "";
 
   return (

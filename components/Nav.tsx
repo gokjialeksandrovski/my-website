@@ -125,6 +125,7 @@ export const Nav = () => {
           <Link
             href="/"
             onClick={isHome ? handleTopClick : undefined}
+            translate="no"
             className="mr-4 relative before:absolute before:-inset-x-2 before:-inset-y-2.5 type-label tracking-[0.12em] text-ink-muted hover:text-ink transition-colors duration-200 whitespace-nowrap"
           >
             {/* The Cyrillic name and toggles don't fit one row on the narrowest phones; the hero carries the full name. */}

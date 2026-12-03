@@ -67,12 +67,15 @@ interface ContactTooltipProps {
 
 // Always in the DOM (hidden when closed) so aria-describedby never points at a missing id,
 // and outside the control so its text never joins the control's accessible name.
+// Focusable while it holds the fallback address: a click to select it then keeps focus inside the row,
+// so the row's blur handler doesn't close it mid-selection.
 const ContactTooltip = ({ id, show, status, copyValue, strings }: ContactTooltipProps) => (
   <div
     id={id}
     role="tooltip"
     hidden={!show}
-    className={`absolute top-full left-0 md:left-48 -mt-2 z-10 w-72 max-w-full bg-paper-shade border border-rule px-3 py-2 text-xs leading-relaxed ${status === 'error' ? '' : 'pointer-events-none'}`}
+    tabIndex={status === 'error' ? -1 : undefined}
+    className="absolute top-full left-0 md:left-48 -mt-2 z-10 w-72 max-w-full bg-paper-shade border border-rule px-3 py-2 text-xs leading-relaxed"
   >
     {status === 'error' ? (
       <>
@@ -98,6 +101,7 @@ const RowInner = ({ value, glyph, isCopied, hint, strings }: RowInnerProps) => (
     <span className="min-w-0 flex-1 md:flex md:items-baseline">
       <span className="block md:w-48 md:shrink-0 type-caption text-ink-muted">{strings.label}</span>
       <span
+        translate="no"
         className={`block mt-1 md:mt-0 wrap-anywhere font-display text-[0.9375rem] md:text-base tracking-[0.02em] group-hover:text-signal-text transition-colors duration-200 ${isCopied ? 'text-signal-text' : 'text-ink'}`}
       >
         {isCopied ? strings.copied : value}
@@ -124,20 +128,27 @@ export const ContactRow = ({ link, strings }: ContactRowProps) => {
   // Once copied, the value itself reports the result; the hint would only repeat it.
   const showTooltip = status === 'error' || (status === 'idle' && !isTouch && hintVisible)
 
-  const sharedProps = {
+  const closeTooltip = () => {
+    setHintVisible(false)
+    dismissError()
+  }
+
+  // Hover and blur are tracked on the row, which holds the tooltip too: the pointer or focus
+  // can move onto the tooltip without closing it.
+  const rowHandlers = {
     onMouseEnter: () => setHintVisible(true),
     onMouseLeave: () => setHintVisible(false),
+    onBlur: (event: FocusEvent<HTMLLIElement>) => {
+      if (!event.currentTarget.contains(event.relatedTarget)) closeTooltip()
+    },
+    onKeyDown: (event: KeyboardEvent<HTMLLIElement>) => {
+      if (event.key === 'Escape') closeTooltip()
+    },
+  }
+
+  const sharedProps = {
     onFocus: (event: FocusEvent<HTMLElement>) => {
       if (!isTouch && event.currentTarget.matches(':focus-visible')) setHintVisible(true)
-    },
-    onBlur: () => {
-      setHintVisible(false)
-      dismissError()
-    },
-    onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
-      if (event.key !== 'Escape') return
-      setHintVisible(false)
-      dismissError()
     },
     'aria-describedby': tooltipId,
     className: 'group w-full flex items-center gap-4 py-5 cursor-pointer text-left',
@@ -146,7 +157,7 @@ export const ContactRow = ({ link, strings }: ContactRowProps) => {
   const isCopied = status === 'copied'
 
   return (
-    <li className="relative">
+    <li className="relative" {...rowHandlers}>
       {link.url ? (
         <Link
           href={link.url}

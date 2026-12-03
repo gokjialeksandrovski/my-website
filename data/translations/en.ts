@@ -133,7 +133,7 @@ The one thing I won’t skip is accounting for preferences that aren’t mine. E
         {
           label: "Infrastructure & CI/CD",
           content:
-            "Deployments under a dedicated unprivileged user. PM2 with 14-day log rotation, ~1.2GB at runtime with 1.6GB headroom on the 4GB VM. Weekly backups. GitHub Actions pipeline: SSH tunnel for DB migrations, rsync, symlink flip for zero-downtime deploys. Self-hosted Umami for cookieless analytics.",
+            "Deployments under a dedicated unprivileged user. PM2 with 14-day log rotation, ~1.2\u00a0GB at runtime with 1.6\u00a0GB headroom on the 4\u00a0GB VM. Weekly backups. GitHub Actions pipeline: SSH tunnel for DB migrations, rsync, symlink flip for zero-downtime deploys. Self-hosted Umami for cookieless analytics.",
         },
       ],
     },
@@ -211,7 +211,7 @@ The one thing I won’t skip is accounting for preferences that aren’t mine. E
         {
           label: "Infrastructure",
           content:
-            "Ubuntu behind Nginx, process managed by PM2. Webpack build capped at 2GB to stay within the 4GB server’s memory.",
+            "Ubuntu behind Nginx, process managed by PM2. Webpack build capped at 2\u00a0GB to stay within the 4\u00a0GB server’s memory.",
         },
       ],
     },

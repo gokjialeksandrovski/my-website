@@ -132,7 +132,7 @@ export const mk: Dictionary = {
         {
           label: "Инфраструктура и CI/CD",
           content:
-            "Деплојментите се вршат преку посебен, unprivileged корисник. PM2 со 14-дневна ротација на логови; троши ~1.2GB во runtime, со 1.6GB headroom на 4GB VM. Правам неделни бекапи. GitHub Actions pipeline-от вклучува SSH тунел за DB миграции, rsync и symlink flip за zero-downtime деплојменти. Користам self-hosted Umami за cookieless аналитика.",
+            "Деплојментите се вршат преку посебен, unprivileged корисник. PM2 со 14-дневна ротација на логови; троши ~1.2\u00a0GB во runtime, со 1.6\u00a0GB headroom на 4\u00a0GB VM. Правам неделни бекапи. GitHub Actions pipeline-от вклучува SSH тунел за DB миграции, rsync и symlink flip за zero-downtime деплојменти. Користам self-hosted Umami за cookieless аналитика.",
         },
       ],
     },
@@ -211,7 +211,7 @@ export const mk: Dictionary = {
         {
           label: "Инфраструктура",
           content:
-            "Ubuntu зад Nginx, со процес управуван од PM2. Webpack build-от е ограничен на 2GB за да се вклопи во меморискиот капацитет од 4GB на серверот.",
+            "Ubuntu зад Nginx, со процес управуван од PM2. Webpack build-от е ограничен на 2\u00a0GB за да се вклопи во меморискиот капацитет од 4\u00a0GB на серверот.",
         },
       ],
     },

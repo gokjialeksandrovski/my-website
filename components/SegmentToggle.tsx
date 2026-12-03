@@ -6,11 +6,12 @@ interface SegmentToggleProps {
 }
 
 // One button, two words: the lit one is the current state, and pressing anywhere flips it.
+// The name starts with the visible words so voice control can say what it sees, then adds the action.
 export const SegmentToggle = ({ segments, activeIndex, label, onToggle }: SegmentToggleProps) => (
   <button
     type="button"
     onClick={onToggle}
-    aria-label={label}
+    aria-label={`${segments.join(' ')}, ${label}`}
     className="group relative before:absolute before:-inset-x-1.5 before:-inset-y-2.5 flex items-center gap-1.5 type-label tracking-[0.12em] cursor-pointer"
   >
     {segments.map((segment, index) => (

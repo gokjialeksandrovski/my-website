@@ -19,7 +19,7 @@ const ProjectLink = ({ url, newTabLabel }: { url: string; newTabLabel: string })
     rel="noopener noreferrer"
     className="group relative before:absolute before:-inset-x-1 before:-inset-y-2 inline-flex items-baseline gap-1.5 font-display text-[0.8125rem] tracking-[0.04em] text-ink-secondary hover:text-signal-text transition-colors duration-200"
   >
-    <span className="wrap-anywhere underline decoration-1 underline-offset-4">{url.replace(URL_PREFIX, '')}</span>
+    <span translate="no" className="wrap-anywhere underline decoration-1 underline-offset-4">{url.replace(URL_PREFIX, '')}</span>
     <Glyph
       name="arrowUpRight"
       className="size-2.5 text-signal-text transition-transform duration-200 ease-out-expo group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"

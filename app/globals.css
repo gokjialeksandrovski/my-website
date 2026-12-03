@@ -65,7 +65,14 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   -webkit-text-size-adjust: 100%;
-  -webkit-tap-highlight-color: transparent;
+  /* Touch has no hover state, so a faint signal wash is the press feedback. */
+  -webkit-tap-highlight-color: color-mix(in oklch, var(--accent) 20%, transparent);
+}
+
+/* No double-tap-to-zoom wait on controls; pinch zoom is untouched. */
+a,
+button {
+  touch-action: manipulation;
 }
 
 body {

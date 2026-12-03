@@ -25,7 +25,7 @@ components/     Nav, SiteFooter, SegmentToggle (+ LanguageToggle, ThemeToggle), 
 context/        LanguageContext, ThemeContext (client providers)
 data/           experience, projects, education, skills, contact
   translations/ en.ts, mk.ts, typed by types.ts
-lib/            cookies, themeColors, formatPeriod, scrollToHash, viewTransition, animationDelays
+lib/            acceptLanguage, cookies, themeColors, formatPeriod, scrollToHash, viewTransition, animationDelays
 docs/           this file, PRODUCT.md, DESIGN.md
 ```
 
@@ -45,6 +45,8 @@ docs/           this file, PRODUCT.md, DESIGN.md
 
 - Both persist in cookies (`theme`, `lang`; keys in `lib/cookies.ts`, one-year `max-age`).
 - `app/layout.tsx` reads them with `cookies()` and sets `<html lang>` and the `dark` class server-side. This makes the route dynamic.
+- With no `lang` cookie, the layout takes the first supported language from `Accept-Language` (`lib/acceptLanguage.ts`), then `en`.
+- `generateViewport` in the layout emits one `theme-color` for a theme cookie, or a light/dark pair keyed by `prefers-color-scheme` without one. `ThemeProvider` rewrites those tags whenever the theme changes.
 - `ThemeProvider` falls back to `prefers-color-scheme` when no cookie is set. With no theme cookie, the root layout adds a small blocking script to `<head>` that sets `dark` before first paint, so a dark-preferring first visit doesn't flash light. `LanguageProvider` serves `en` / `mk` dictionaries from `data/translations/`.
 - Colours that CSS variables can't reach (viewport `themeColor`, the OG image) come from the hex mirrors in `lib/themeColors.ts`.
 
